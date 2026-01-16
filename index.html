@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="format-detection" content="telephone=no">
+    <title>S7 Hardware Store - Build Your Dreams</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeLoginModal()">&times;</span>
+            <div class="modal-header">
+                <div class="modal-logo">S7</div>
+                <h2>Welcome Back</h2>
+                <p>Sign in to your account</p>
+            </div>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="loginPhone">Phone Number</label>
+                    <input type="text" id="loginPhone" placeholder="Enter your phone number" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+            </form>
+            <div class="modal-divider">
+                <span>or</span>
+            </div>
+            <button class="btn btn-secondary btn-full" onclick="showRegisterModal()">Create New Account</button>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeRegisterModal()">&times;</span>
+            <div class="modal-header">
+                <div class="modal-logo">S7</div>
+                <h2>Create Account</h2>
+                <p>Join S7 Hardware Store</p>
+            </div>
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="regName">Full Name</label>
+                    <input type="text" id="regName" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPhone">Phone Number</label>
+                    <input type="text" id="regPhone" placeholder="Enter your phone number" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <input type="password" id="regPassword" placeholder="Create a password" required minlength="4">
+                </div>
+                <div class="form-group">
+                    <label for="regConfirmPassword">Confirm Password</label>
+                    <input type="password" id="regConfirmPassword" placeholder="Confirm your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+            </form>
+            <p class="login-note">Already have an account? <a href="#" onclick="showLoginFromRegister()">Sign In</a></p>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeProfileModal()">&times;</span>
+            <div class="modal-header">
+                <div class="modal-logo">S7</div>
+                <h2>My Profile</h2>
+                <p id="profileGreeting">Manage your account</p>
+            </div>
+            <form id="profileForm" onsubmit="handleProfileUpdate(event)">
+                <div class="form-group">
+                    <label for="profileName">Full Name</label>
+                    <input type="text" id="profileName" placeholder="Your full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="profilePhone">Phone Number</label>
+                    <input type="text" id="profilePhone" placeholder="Your phone number" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="profileAddress">Delivery Address</label>
+                    <textarea id="profileAddress" rows="2" placeholder="Enter your delivery address"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="profileNote">Default Note (Optional)</label>
+                    <textarea id="profileNote" rows="2" placeholder="Any special instructions for deliveries"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Save Changes</button>
+                <button type="button" class="btn btn-danger btn-full" onclick="handleLogout()" style="margin-top: 12px;">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkoutModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeCheckoutModal()">&times;</span>
+            <div class="modal-header">
+                <div class="modal-logo">S7</div>
+                <h2>Checkout</h2>
+                <p>Complete your order details</p>
+            </div>
+            <form id="checkoutForm" onsubmit="processCheckout(event)">
+                <div class="form-group">
+                    <label for="checkoutName">Full Name *</label>
+                    <input type="text" id="checkoutName" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="checkoutPhone">Phone Number *</label>
+                    <input type="text" id="checkoutPhone" placeholder="Enter your phone number" required>
+                </div>
+                <div class="form-group">
+                    <label for="checkoutAddress">Delivery Address *</label>
+                    <textarea id="checkoutAddress" rows="2" placeholder="Enter your delivery address" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="checkoutNote">Note (Optional)</label>
+                    <textarea id="checkoutNote" rows="2" placeholder="Any special instructions"></textarea>
+                </div>
+                <div class="checkout-summary">
+                    <div class="checkout-summary-row">
+                        <span>Items:</span>
+                        <span id="checkoutItemCount">0</span>
+                    </div>
+                    <div class="checkout-summary-row total">
+                        <span>Total:</span>
+                        <span id="checkoutTotal">TSh 0</span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Proceed to Receipt</button>
+            </form>
+            <p class="login-note" id="checkoutLoginPrompt">
+                <a href="#" onclick="closeCheckoutModal(); openLoginModal();">Sign in</a> to auto-fill your details
+            </p>
+        </div>
+    </div>
+
+    <!-- Product Detail Modal -->
+    <div id="productDetailModal" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close-modal" onclick="closeProductDetail()">&times;</span>
+            <div class="product-detail-content">
+                <div class="product-detail-image" id="detailImage"></div>
+                <div class="product-detail-info">
+                    <span class="product-category" id="detailCategory"></span>
+                    <h2 class="product-detail-name" id="detailName"></h2>
+                    <span class="product-brand" id="detailBrand"></span>
+                    <p class="product-detail-description" id="detailDescription"></p>
+                    <div class="product-detail-specs" id="detailSpecs"></div>
+                    <div class="product-detail-price" id="detailPrice"></div>
+                    <button class="btn btn-primary btn-lg" id="detailAddBtn">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div id="receiptModal" class="modal">
+        <div class="modal-content receipt-modal">
+            <div class="receipt">
+                <div class="receipt-header">
+                    <div class="receipt-logo">S7</div>
+                    <h2>Order Receipt</h2>
+                    <p class="receipt-subtitle">Hardware Building Store</p>
+                </div>
+                <div class="receipt-divider"></div>
+                <div class="receipt-info">
+                    <div class="receipt-row">
+                        <span>Receipt No:</span>
+                        <span id="receiptNumber" class="receipt-value"></span>
+                    </div>
+                    <div class="receipt-row">
+                        <span>Date:</span>
+                        <span id="receiptDate" class="receipt-value"></span>
+                    </div>
+                    <div class="receipt-row">
+                        <span>Customer:</span>
+                        <span id="receiptCustomer" class="receipt-value"></span>
+                    </div>
+                    <div class="receipt-row">
+                        <span>Phone:</span>
+                        <span id="receiptPhone" class="receipt-value"></span>
+                    </div>
+                    <div class="receipt-row">
+                        <span>Address:</span>
+                        <span id="receiptAddress" class="receipt-value"></span>
+                    </div>
+                </div>
+                <div class="receipt-divider"></div>
+                <div id="receiptItems" class="receipt-items"></div>
+                <div class="receipt-divider"></div>
+                <div class="receipt-total">
+                    <span>TOTAL:</span>
+                    <span id="receiptTotal"></span>
+                </div>
+                <div id="receiptNote" class="receipt-note"></div>
+                <div class="receipt-actions">
+                    <button onclick="completeOnWhatsApp()" class="btn btn-whatsapp">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                        </svg>
+                        Complete Order via WhatsApp
+                    </button>
+                    <button onclick="closeReceiptModal()" class="btn btn-secondary">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-content">
+            <a href="index.html" class="logo" style="align-items: center;">
+                <img src="./images/logo.png" alt="S7 Hardware" class="logo-img" onerror="this.onerror=null; this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';">
+                <span class="logo-group-text"><span class="s7">S7</span> <span class="group">GROUP</span></span>
+                <div id="logo-fallback" class="logo-fallback" style="display:none;">
+                    <div class="logo-icon">S7</div>
+                    <span class="logo-text">GROUP</span>
+                </div>
+            </a>
+            <nav class="nav">
+                <a href="#products" class="nav-link">Products</a>
+                <a href="#categories" class="nav-link">Categories</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="#contact" class="nav-link">Contact</a>
+            </nav>
+            <div class="header-actions">
+                <button class="cart-btn" onclick="toggleCart()">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    <span class="cart-count" id="cartCount">0</span>
+                </button>
+                <button class="btn btn-outline" id="authBtn" onclick="openLoginModal()">Login</button>
+            </div>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+        <nav class="mobile-nav" id="mobileNav">
+            <a href="#products" class="nav-link" onclick="toggleMobileMenu()">Products</a>
+            <a href="#categories" class="nav-link" onclick="toggleMobileMenu()">Categories</a>
+            <a href="#about" class="nav-link" onclick="toggleMobileMenu()">About</a>
+            <a href="#contact" class="nav-link" onclick="toggleMobileMenu()">Contact</a>
+            <button class="btn btn-outline" id="authBtnMobile" onclick="openLoginModal(); toggleMobileMenu()">Login</button>
+        </nav>
+    </header>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3>Your Cart</h3>
+            <button class="close-cart" onclick="toggleCart()">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <div class="empty-cart">
+                <svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                <p>Your cart is empty</p>
+            </div>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cartTotal">TSh 0</span>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="openCheckoutModal()" id="checkoutBtn" disabled>Checkout</button>
+        </div>
+    </div>
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+
+    <!-- Hero Section with Ads Slideshow -->
+    <section class="hero">
+        <!-- Ads Slideshow - Full Image Slides -->
+        <div class="ads-banner">
+            <div class="ads-slideshow" id="heroSlideshow">
+                <!-- Ads will be loaded via JavaScript -->
+            </div>
+            <div class="slideshow-indicators" id="slideshowIndicators"></div>
+        </div>
+        
+        <!-- Hero Text Content - Below the Ads -->
+        <div class="hero-text-section">
+            <div class="container hero-content">
+                <div class="hero-badge">Premium Hardware Store</div>
+                <h1 class="hero-title">Build Your <span class="text-accent">Dreams</span> With Quality Tools</h1>
+                <div class="hero-actions">
+                    <a href="#products" class="btn btn-primary btn-lg">Shop Now</a>
+                    <a href="#categories" class="btn btn-outline btn-lg">Browse Categories</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="categories" id="categories">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Categories</span>
+                <h2 class="section-title">Shop by Category</h2>
+            </div>
+            <div class="categories-grid">
+                <div class="category-card" onclick="filterProducts('power-tools')">
+                    <div class="category-icon">⚡</div>
+                    <h3>Power Tools</h3>
+                    <p>Drills, saws, grinders</p>
+                </div>
+                <div class="category-card" onclick="filterProducts('hand-tools')">
+                    <div class="category-icon">🔧</div>
+                    <h3>Hand Tools</h3>
+                    <p>Hammers, wrenches, pliers</p>
+                </div>
+                <div class="category-card" onclick="filterProducts('building')">
+                    <div class="category-icon">🧱</div>
+                    <h3>Building Materials</h3>
+                    <p>Cement, steel, lumber</p>
+                </div>
+                <div class="category-card" onclick="filterProducts('electrical')">
+                    <div class="category-icon">💡</div>
+                    <h3>Electrical</h3>
+                    <p>Wires, switches, panels</p>
+                </div>
+                <div class="category-card" onclick="filterProducts('plumbing')">
+                    <div class="category-icon">🚿</div>
+                    <h3>Plumbing</h3>
+                    <p>Pipes, fittings, fixtures</p>
+                </div>
+                <div class="category-card" onclick="filterProducts('safety')">
+                    <div class="category-icon">🦺</div>
+                    <h3>Safety Gear</h3>
+                    <p>Helmets, gloves, goggles</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="products" id="products">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Our Products</span>
+                <h2 class="section-title">Featured Products</h2>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="customerSearch" placeholder="🔍 Search products by name, brand, category..." oninput="handleSearch(this.value)">
+            </div>
+            <div class="products-filter">
+                <!-- Categories will be loaded via JavaScript -->
+            </div>
+            <div class="products-grid" id="productsGrid">
+                <!-- Products will be loaded via JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about" id="about">
+        <div class="container">
+            <div class="about-content">
+                <div class="about-text">
+                    <span class="section-tag">About Us</span>
+                    <h2 class="section-title">Building Excellence Since Day One</h2>
+                    <p>S7 Hardware Store is your trusted partner in construction and home improvement. We provide premium quality tools, materials, and expert advice to help you complete your projects with confidence.</p>
+                    <ul class="about-features">
+                        <li>✓ Premium Quality Products</li>
+                        <li>✓ Competitive Pricing</li>
+                        <li>✓ Expert Support Team</li>
+                        <li>✓ Fast Delivery</li>
+                    </ul>
+                </div>
+                <div class="about-image">
+                    <img src="./images/about.jpg" alt="S7 Hardware Store" class="about-img" onerror="this.style.border='2px dashed var(--border)'; this.style.background='var(--surface)'; this.style.display='flex'; this.style.alignItems='center'; this.style.justifyContent='center'; this.style.color='var(--text-dim)'; this.style.fontSize='0.9rem'; this.alt='Add about.jpg to images folder';">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact" id="contact">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Get In Touch</span>
+                <h2 class="section-title">Contact Us</h2>
+            </div>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <div class="contact-card">
+                        <div class="contact-icon">📍</div>
+                        <h3>Visit Us</h3>
+                        <p>Vianzi<br>Mkuranga,Dar Es Salaam</p>
+                    </div>
+                    <div class="contact-card">
+                        <div class="contact-icon">📞</div>
+                        <h3>Call Us</h3>
+                        <p>+255 716134242</p>
+                    </div>
+                    <div class="contact-card">
+                        <div class="contact-icon">💬</div>
+                        <h3>WhatsApp</h3>
+                        <p>+255 716134242</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Review Section -->
+    <section class="reviews" id="reviews">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Share Your Experience</span>
+                <h2 class="section-title">Reviews & Feedback</h2>
+                <p style="color: var(--text-muted); margin-top: 12px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                    We value your feedback! Share your experience with S7 Hardware Store.
+                </p>
+            </div>
+            <div class="review-form-wrapper">
+                <button class="btn btn-primary btn-lg" onclick="document.getElementById('reviewModal').classList.add('active')">
+                    💬 Leave a Review
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Review Modal -->
+    <div id="reviewModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="document.getElementById('reviewModal').classList.remove('active')">&times;</span>
+            <div class="modal-header">
+                <div class="modal-logo">S7</div>
+                <h2>Leave a Review</h2>
+                <p>Share your experience with us</p>
+            </div>
+            <form id="reviewForm" onsubmit="submitReview(event)">
+                <div class="form-group">
+                    <label for="reviewName">Your Name *</label>
+                    <input type="text" id="reviewName" placeholder="Enter your name" required>
+                </div>
+                <div class="form-group">
+                    <label for="reviewEmail">Email (Optional)</label>
+                    <input type="email" id="reviewEmail" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="reviewRating">Rating</label>
+                    <select id="reviewRating">
+                        <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                        <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                        <option value="3">⭐⭐⭐ (3/5)</option>
+                        <option value="2">⭐⭐ (2/5)</option>
+                        <option value="1">⭐ (1/5)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="reviewMessage">Your Message *</label>
+                    <textarea id="reviewMessage" rows="4" placeholder="Tell us about your experience..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Submit Review</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="logo" style="align-items: center;">
+                        <img src="./images/logo.png" alt="S7 Hardware" class="logo-img" onerror="this.onerror=null; this.style.display='none'; document.getElementById('footer-logo-fallback').style.display='flex';">
+                        <span class="logo-group-text"><span class="s7">S7</span> <span class="group">GROUP</span></span>
+                        <div id="footer-logo-fallback" class="logo-fallback" style="display:none;">
+                            <div class="logo-icon">S7</div>
+                            <span class="logo-text">GROUP</span>
+                        </div>
+                    </div>
+                    <p>Your trusted partner in building excellence. Quality tools and materials for every project.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <a href="#products">Products</a>
+                    <a href="#categories">Categories</a>
+                    <a href="#about">About Us</a>
+                    <a href="#contact">Contact</a>
+                </div>
+                <div class="footer-links">
+                    <h4>Categories</h4>
+                    <a href="#" onclick="filterProducts('power-tools')">Power Tools</a>
+                    <a href="#" onclick="filterProducts('hand-tools')">Hand Tools</a>
+                    <a href="#" onclick="filterProducts('building')">Building Materials</a>
+                    <a href="#" onclick="filterProducts('electrical')">Electrical</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; S7 Hardware Store. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
