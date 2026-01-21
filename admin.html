@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>S7 Admin Dashboard - Hardware Store</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body class="admin-body">
+    <!-- Add/Edit Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close-modal" onclick="closeProductModal()">&times;</span>
+            <div class="modal-header">
+                <h2 id="productModalTitle">Add New Product</h2>
+            </div>
+            <form id="productForm" onsubmit="handleProductSubmit(event)">
+                <input type="hidden" id="productId">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productName">Product Name *</label>
+                        <input type="text" id="productName" placeholder="Enter product name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productCategory">Category *</label>
+                        <select id="productCategory" required>
+                            <option value="">Select category</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productPrice">Price (TSh) *</label>
+                        <input type="number" id="productPrice" step="100" placeholder="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productDiscount">Discount (%)</label>
+                        <input type="number" id="productDiscount" min="0" max="100" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="productStock">Stock *</label>
+                        <input type="number" id="productStock" placeholder="0" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productBrand">Brand</label>
+                        <input type="text" id="productBrand" placeholder="e.g., DeWalt, Bosch">
+                    </div>
+                    <div class="form-group">
+                        <label for="productWeight">Weight/Size</label>
+                        <input type="text" id="productWeight" placeholder="e.g., 2.5 kg, 50 kg">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productSpecs">Specifications</label>
+                    <input type="text" id="productSpecs" placeholder="e.g., 18V Cordless, 2 Batteries included">
+                </div>
+                
+                <div class="form-group">
+                    <label for="productDescription">Description</label>
+                    <textarea id="productDescription" rows="2" placeholder="Enter product description"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productImage">Product Image</label>
+                    <input type="file" id="productImage" accept="image/*" onchange="handleProductImageUpload(event)">
+                    <img id="productImagePreview" class="image-preview" style="display: none;">
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeProductModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Category Modal -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeCategoryModal()">&times;</span>
+            <div class="modal-header">
+                <h2 id="categoryModalTitle">Add New Category</h2>
+            </div>
+            <form id="categoryForm" onsubmit="handleCategorySubmit(event)">
+                <input type="hidden" id="categoryOldId">
+                <div class="form-group">
+                    <label for="categoryId">Category ID (unique)</label>
+                    <input type="text" id="categoryId" placeholder="e.g., power-tools" required>
+                </div>
+                <div class="form-group">
+                    <label for="categoryName">Category Name</label>
+                    <input type="text" id="categoryName" placeholder="e.g., Power Tools" required>
+                </div>
+                <div class="form-group">
+                    <label for="categoryEmoji">Emoji Icon</label>
+                    <input type="text" id="categoryEmoji" placeholder="e.g., ⚡" maxlength="2">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeCategoryModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div id="orderDetailModal" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close-modal" onclick="closeOrderDetailModal()">&times;</span>
+            <div class="modal-header">
+                <h2>Order Details</h2>
+            </div>
+            <div class="order-detail-content">
+                <div class="order-detail-section">
+                    <h3>Order Information</h3>
+                    <div class="order-detail-info">
+                        <div class="order-detail-row">
+                            <span class="order-detail-label">Receipt #:</span>
+                            <span class="order-detail-value" id="orderDetailNumber"></span>
+                        </div>
+                        <div class="order-detail-row">
+                            <span class="order-detail-label">Date:</span>
+                            <span class="order-detail-value" id="orderDetailDate"></span>
+                        </div>
+                        <div class="order-detail-row">
+                            <span class="order-detail-label">Status:</span>
+                            <span class="order-detail-value" id="orderDetailStatus"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="order-detail-section">
+                    <h3>Customer Information</h3>
+                    <div class="order-detail-info">
+                        <div class="order-detail-row">
+                            <span class="order-detail-label">Name:</span>
+                            <span class="order-detail-value" id="orderDetailCustomer"></span>
+                        </div>
+                        <div class="order-detail-row">
+                            <span class="order-detail-label">Phone:</span>
+                            <span class="order-detail-value" id="orderDetailPhone"></span>
+                        </div>
+                        <div class="order-detail-row">
+                            <span class="order-detail-label">Address:</span>
+                            <span class="order-detail-value" id="orderDetailAddress"></span>
+                        </div>
+                        <div class="order-detail-row">
+                            <span class="order-detail-label">Note:</span>
+                            <span class="order-detail-value" id="orderDetailNote"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="order-detail-section">
+                    <h3>Order Items</h3>
+                    <div id="orderDetailItems" class="order-detail-items">
+                        <!-- Items will be loaded here -->
+                    </div>
+                </div>
+                
+                <div class="order-detail-section">
+                    <div class="order-detail-total">
+                        <span>Total Amount:</span>
+                        <span id="orderDetailTotal"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeOrderDetailModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Ad Modal -->
+    <div id="adModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeAdModal()">&times;</span>
+            <div class="modal-header">
+                <h2 id="adModalTitle">Add New Advertisement</h2>
+            </div>
+            <form id="adForm" onsubmit="handleAdSubmit(event)">
+                <input type="hidden" id="adId">
+                <div class="form-group">
+                    <label for="adTitle">Title</label>
+                    <input type="text" id="adTitle" placeholder="Enter ad title" required>
+                </div>
+                <div class="form-group">
+                    <label for="adSubtitle">Subtitle</label>
+                    <input type="text" id="adSubtitle" placeholder="Enter ad subtitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="adBadge">Badge Text</label>
+                    <input type="text" id="adBadge" placeholder="e.g., Special Offer, New, Sale" required>
+                </div>
+                <div class="form-group">
+                    <label for="adImage">Upload Image (Optional)</label>
+                    <input type="file" id="adImage" accept="image/*" onchange="handleAdImageUpload(event)">
+                    <img id="adImagePreview" class="image-preview" style="display: none;">
+                </div>
+                <div class="form-group">
+                    <label for="adBackground">Background Gradient (if no image)</label>
+                    <select id="adBackground">
+                        <option value="linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)">Dark Blue</option>
+                        <option value="linear-gradient(135deg, #0f3460 0%, #1a1a2e 100%)">Navy</option>
+                        <option value="linear-gradient(135deg, #e85a24 0%, #ff6b35 100%)">Orange</option>
+                        <option value="linear-gradient(135deg, #2d3436 0%, #000000 100%)">Black</option>
+                        <option value="linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%)">Purple</option>
+                        <option value="linear-gradient(135deg, #00b894 0%, #00cec9 100%)">Teal</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeAdModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Advertisement</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="container admin-header-content">
+            <a href="index.html" class="logo" style="align-items: center;">
+                <img src="./images/logo.png" alt="S7 Hardware" class="logo-img" onerror="this.onerror=null; this.style.display='none'; document.getElementById('admin-logo-fallback').style.display='flex';">
+                <span class="logo-group-text"><span class="s7">S7</span> <span class="group">GROUP</span></span>
+                <div id="admin-logo-fallback" class="logo-fallback" style="display:none;">
+                    <div class="logo-icon">S7</div>
+                    <span class="logo-text">GROUP</span>
+                </div>
+            </a>
+            <div class="admin-user">
+                <span class="admin-badge">Administrator</span>
+                <button class="btn btn-outline" onclick="adminLogout()">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Content -->
+    <main class="admin-main">
+        <div class="container">
+            <!-- Admin Stats -->
+            <div class="admin-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="totalProducts">0</span>
+                        <span class="stat-label">Total Products</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🛒</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="totalOrders">0</span>
+                        <span class="stat-label">Total Orders</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="totalRevenue">TSh 0</span>
+                        <span class="stat-label">Total Revenue</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="lowStock">0</span>
+                        <span class="stat-label">Low Stock Items</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="totalVisitors">0</span>
+                        <span class="stat-label">Total Visitors</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👤</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="totalUsers">0</span>
+                        <span class="stat-label">Registered Users</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💬</div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="newReviews">0</span>
+                        <span class="stat-label">New Reviews</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Tabs -->
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="switchTab('products')">Products</button>
+                <button class="tab-btn" onclick="switchTab('orders')">Orders</button>
+                <button class="tab-btn" onclick="switchTab('analytics')">Analytics</button>
+                <button class="tab-btn" onclick="switchTab('alerts')">Alerts</button>
+                <button class="tab-btn" onclick="switchTab('reviews')">Reviews</button>
+                <button class="tab-btn" onclick="switchTab('categories')">Categories</button>
+                <button class="tab-btn" onclick="switchTab('ads')">Advertisements</button>
+            </div>
+
+            <!-- Products Tab -->
+            <div class="tab-content" id="productsTab">
+                <div class="tab-header">
+                    <h2>Manage Products</h2>
+                    <button class="btn btn-primary" onclick="openAddProductModal()">
+                        <span>+</span> Add Product
+                    </button>
+                </div>
+                <div class="search-bar admin-search">
+                    <input type="text" id="productSearch" placeholder="🔍 Search products by name, brand, category..." oninput="handleAdminSearch(this.value)">
+                </div>
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                            <!-- Products will be loaded via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Orders Tab -->
+            <div class="tab-content hidden" id="ordersTab">
+                <div class="tab-header">
+                    <h2>Order History</h2>
+                    <button class="btn btn-secondary" onclick="clearOrders()">Clear All Orders</button>
+                </div>
+                <div class="search-bar admin-search">
+                    <input type="text" id="orderSearch" placeholder="🔍 Search orders by receipt #, customer name, phone..." oninput="handleOrderSearch(this.value)">
+                </div>
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Receipt #</th>
+                                <th>Date</th>
+                                <th>Customer</th>
+                                <th>Items</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody">
+                            <!-- Orders will be loaded via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state hidden" id="emptyOrders">
+                    <div class="empty-icon">📋</div>
+                    <h3>No Orders Yet</h3>
+                    <p>Orders will appear here when customers complete their purchases via WhatsApp.</p>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div class="tab-content hidden" id="analyticsTab">
+                <div class="tab-header">
+                    <h2>Analytics & Statistics</h2>
+                </div>
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <h3>Category Purchase Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                        <p style="color: var(--text-muted); text-align: center; margin-top: 16px; font-size: 0.9rem;">
+                            Pie chart showing percentage of items purchased by category
+                        </p>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Category Statistics</h3>
+                        <div id="categoryStats" class="category-stats-grid">
+                            <!-- Category stats will be loaded via JavaScript -->
+                        </div>
+                    </div>
+                    <div class="analytics-card" style="grid-column: 1 / -1;">
+                        <h3>Monthly Revenue Statistics</h3>
+                        <div id="monthlyRevenueStats" class="revenue-stats-grid">
+                            <!-- Monthly revenue stats will be loaded via JavaScript -->
+                        </div>
+                        <div class="chart-container" style="margin-top: 24px;">
+                            <canvas id="monthlyRevenueChart"></canvas>
+                        </div>
+                        <p style="color: var(--text-muted); text-align: center; margin-top: 16px; font-size: 0.9rem;">
+                            Revenue trends over the last 6 months
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Tab -->
+            <div class="tab-content hidden" id="alertsTab">
+                <div class="tab-header">
+                    <h2>System Alerts</h2>
+                    <button class="btn btn-secondary" onclick="renderAlerts()">Refresh Alerts</button>
+                </div>
+                <div id="alertsList" class="alerts-list">
+                    <!-- Alerts will be loaded via JavaScript -->
+                </div>
+            </div>
+
+            <!-- Reviews Tab -->
+            <div class="tab-content hidden" id="reviewsTab">
+                <div class="tab-header">
+                    <h2>Customer Reviews & Messages</h2>
+                    <button class="btn btn-secondary" onclick="renderReviews()">Refresh Reviews</button>
+                </div>
+                <div id="reviewsList" class="reviews-list">
+                    <!-- Reviews will be loaded via JavaScript -->
+                </div>
+            </div>
+
+            <!-- Categories Tab -->
+            <div class="tab-content hidden" id="categoriesTab">
+                <div class="tab-header">
+                    <h2>Manage Categories</h2>
+                    <button class="btn btn-primary" onclick="openAddCategoryModal()">
+                        <span>+</span> Add Category
+                    </button>
+                </div>
+                <p style="color: var(--text-muted); margin-bottom: 24px;">
+                    Categories organize your products. You can add, edit, or remove categories here.
+                </p>
+                <div class="categories-manage-grid" id="categoriesGrid">
+                    <!-- Categories will be loaded via JavaScript -->
+                </div>
+            </div>
+
+            <!-- Ads Tab -->
+            <div class="tab-content hidden" id="adsTab">
+                <div class="tab-header">
+                    <h2>Manage Advertisements</h2>
+                    <button class="btn btn-primary" onclick="openAddAdModal()">
+                        <span>+</span> Add Advertisement
+                    </button>
+                </div>
+                <p style="color: var(--text-muted); margin-bottom: 24px;">
+                    These advertisements will be displayed as a slideshow on the homepage.
+                </p>
+                <div class="ads-grid" id="adsGrid">
+                    <!-- Ads will be loaded via JavaScript -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Admin Footer -->
+    <footer class="admin-footer">
+        <div class="container">
+            <p>&copy; S7 Hardware Store - Admin Dashboard</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Check admin authentication on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!isAdminLoggedIn()) {
+                window.location.href = 'index.html';
+            } else {
+                initAdminDashboard();
+            }
+        });
+    </script>
+</body>
+</html>
